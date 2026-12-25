@@ -43,7 +43,7 @@ const outlineLayer = L.geoJSON(MEGHALAYA_OUTLINE, {
 const networkLayer = L.layerGroup().addTo(map);
 const labelLayer = L.layerGroup();                 // permanent km labels (toggle)
 const edgeStyle = {
-  road:     { color: "#0e8f88", weight: 2.5, opacity: 0.75 },
+  road:     { color: "#0e8f88", weight: 3.2, opacity: 0.85 },
   trek:     { color: "#4d7c0f", weight: 2.5, opacity: 0.85, dashArray: "2 6" },
   longhaul: { color: "#8a97a0", weight: 2, opacity: 0.6, dashArray: "7 7" }
 };
@@ -62,9 +62,10 @@ EDGES.forEach(e => {
 
   const mid = [(A.ll[0] + B.ll[0]) / 2, (A.ll[1] + B.ll[1]) / 2];
   L.marker(mid, { interactive: false,
-    icon: L.divIcon({ className: "edge-label", html: e.km + (foot ? "🥾" : ""), iconSize: [30, 14] })
+    icon: L.divIcon({ className: "edge-label" + (e.km < 35 ? " short" : ""), html: e.km + " km" + (foot ? " 🥾" : ""), iconSize: [56, 18] })
   }).addTo(labelLayer);
 });
+labelLayer.addTo(map);   // show distances on the map without clicking
 
 /* ---------- Place markers ---------- */
 const markerLayer = L.layerGroup().addTo(map);
@@ -83,6 +84,7 @@ function gmapUrl(p) {
 function popupHtml(p) {
   const c = CATEGORIES[p.cat];
   return `<div class="pp">
+    ${p.img ? `<img class="pimg" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">` : ""}
     <div class="hd" style="background:${c.color}">
       <div class="cat">${c.emoji} ${c.label} · ${p.region}</div>
       <div class="nm">${p.name}</div>
@@ -99,6 +101,10 @@ const bigCats = new Set(["hub", "airport", "rail"]);
 PLACES.forEach(p => {
   const m = L.marker(p.ll, { icon: pinIcon(p.cat, bigCats.has(p.cat)), title: p.name, riseOnHover: true });
   m.bindPopup(popupHtml(p), { maxWidth: 260 });
+  const c = CATEGORIES[p.cat];
+  m.bindTooltip(
+    `<div class="tipcard">${p.img ? `<img src="${p.img}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span><b>${c.emoji} ${p.name}</b><br>${c.label} · ${p.region}</span></div>`,
+    { direction: "top", offset: [0, -24], opacity: 1, className: "img-tip" });
   m.addTo(markerLayer);
   markers[p.id] = m;
 });
@@ -142,14 +148,20 @@ setTimeout(goSchematic, 3500);
 
 /* ---------- Fit bounds ---------- */
 const allBounds = L.latLngBounds(PLACES.map(p => p.ll)).extend(outlineLayer.getBounds());
-function fitAll() { map.fitBounds(allBounds, { padding: [30, 30] }); }
-fitAll();
+const coreBounds = L.latLngBounds(PLACES.filter(p => p.id !== "guw_air").map(p => p.ll));
+function fitAll() { map.fitBounds(allBounds, { padding: [30, 30] }); }   // whole region incl. airport
+map.fitBounds(coreBounds, { padding: [50, 50] });                        // default: the circuit area
 $("#fitBtn").onclick = fitAll;
+
+// Keep the map clean when zoomed out: short intra-cluster distances
+// appear once you zoom in; the long backbone distances always show.
+function updZoom() { document.body.classList.toggle("zout", map.getZoom() < 11); }
+map.on("zoomend", updZoom); updZoom();
 
 /* ---------- Legend ---------- */
 const legend = L.control({ position: "bottomleft" });
 legend.onAdd = function () {
-  const d = L.DomUtil.create("div", "leaflet-control legend");
+  const d = L.DomUtil.create("div", "leaflet-control legend min");  // start collapsed to keep the map clear
   const rows = Object.values(CATEGORIES).map(c =>
     `<div class="row"><span class="sw" style="background:${c.color}"></span>${c.label}</div>`).join("");
   d.innerHTML =

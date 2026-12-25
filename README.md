@@ -9,9 +9,9 @@ perfect for planning a team trip and understanding the geography at a glance.
 
 - **Real map, zoom & drag** — Leaflet + OpenStreetMap, with **Terrain** and **Satellite** base layers to read the plateau, cliffs and gorges.
 - **Meghalaya outline + all 11 districts** drawn on top, so you see the geography and regions.
-- **~40 pinned places** colour-coded by type: towns, airports, waterfalls, living-root bridges, caves, lakes, the Umngot river, viewpoints, treks, Mawsynram and the far-west Garo Hills.
-- **Tap any pin → a card** with a short description + a **“Open in Google Maps (photos & directions)”** button for the real photos and navigation.
-- **Weighted distance network (the “graph”)** — places are connected by lines whose **weight = road distance in km** (hover a line for km + driving time). Toggle **🔢 Distance labels** to pin the numbers on the map. Treks and long inter-region drives are styled differently.
+- **10 curated places** — 7 chosen spots (Umiam Lake, Elephant Falls, Laitlum Canyons, Mawsmai Cave, Double Decker root bridge, Dawki, Krang Suri Falls) + 3 logistics hubs that tie them together (Guwahati Airport, Shillong, Cherrapunji).
+- **Hover a pin → its photo** pops up; **tap it → a card** with a photo, description and an **“Open in Google Maps (photos & directions)”** button.
+- **Weighted distance network (the “graph”)** — places are joined by lines whose **weight = road distance in km**, shown **right on the map** (no clicking); hover a line for the driving time too. The root-bridge leg is marked as a trek.
 - **Route finder** — pick any two places and it runs a shortest-path over the distance network and shows **total km + driving time, leg by leg**.
 - **Ready-made itineraries** — Classic 4-day, Deep-dive 6-day, and a Garo Hills add-on; each draws its route on the map with a day-by-day plan.
 - **Search & category filters**, a legend, and a **mobile-friendly** layout.
@@ -27,6 +27,7 @@ perfect for planning a team trip and understanding the geography at a glance.
 | `app.js` | Map logic (markers, graph, filters, route finder) |
 | `data.js` | **Edit this** — all places, the distance edges, and itineraries |
 | `geo.js` | Meghalaya district polygons + state outline (GeoJSON) |
+| `img/` | Place photos (from Wikimedia Commons) |
 | `README.md` | This file |
 
 No build step, no framework, no API keys. Just static files.
@@ -73,6 +74,7 @@ Share that link — anyone in the world can open it. ✈️
 
 ## Credits
 
+- **Place photos:** [Wikimedia Commons](https://commons.wikimedia.org), under their respective free licences (CC BY-SA / public domain). Stored in `img/`.
 - Map tiles: © OpenStreetMap contributors, © OpenTopoMap (CC-BY-SA), imagery © Esri.
 - District/state geometry derived from the open `udit-001/india-maps-data` dataset, simplified.
 - Map engine: [Leaflet](https://leafletjs.com).
