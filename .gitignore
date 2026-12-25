@@ -1,0 +1,5 @@
+# session / local tooling
+.claude/
+.venv/
+.DS_Store
+*.log
